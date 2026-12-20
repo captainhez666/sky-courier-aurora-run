@@ -39,7 +39,7 @@
     </div>
   </div>
 </div>
-<footer>One self-contained file · no network, no libraries · R restarts</footer>
+<footer>One self-contained file · no network, no libraries · P pauses · R restarts</footer>
 <script>
 'use strict';
 const cv=document.getElementById('game'),ctx=cv.getContext('2d');
@@ -52,9 +52,11 @@ let state='title',frame=0,score=0,lives=3,dist=0,speed=3.2,invuln=0,shake=0;
 const plane={x:170,y:270,vy:0,tilt:0};
 let rings=[],stars=[],clouds=[],birds=[],parts=[],spawnT=0;
 const keys={};let pointerY=null;
+let paused=false;
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;
   if(e.key===' '){e.preventDefault();if(state!=='play')start();}
-  if(e.key.toLowerCase()==='r')start();});
+  if(e.key.toLowerCase()==='p'&&state==='play')paused=!paused;
+  if(e.key.toLowerCase()==='r'){paused=false;start();}});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();pointerY=(e.clientY-r.top)/r.height*H;});
 cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();pointerY=(e.clientY-r.top)/r.height*H;if(state!=='play')start();});
@@ -187,7 +189,11 @@ function draw(){
   drawPlane();
   ctx.restore();
 }
-function loop(){step();draw();requestAnimationFrame(loop);}
+function loop(){if(!paused)step();draw();
+  if(paused){ctx.fillStyle='rgba(8,12,34,.45)';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#fff';ctx.font='28px Georgia,serif';ctx.textAlign='center';
+    ctx.fillText('PAUSED — press P to resume',W/2,H/2);}
+  requestAnimationFrame(loop);}
 if(shot){
   reset();
   rings=[{x:520,y:250,r:46,hit:shot==='ring'},{x:800,y:170,r:46,hit:false}];
